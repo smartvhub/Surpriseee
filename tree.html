@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Tree Built For You</title>
+<meta name="claude:search" content="An animated Christmas card where a glowing pixel tree builds itself on a golden ring, with gifts and a reindeer, to Jingle Bells. Tap the gift to read a three page card.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:radial-gradient(circle at 50% 60%,#14203c,#05070f 75%);height:100vh;height:100dvh;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:fixed;top:9%;width:100%;margin:0;text-align:center;color:#fff;font:400 1.3rem Georgia,serif}
+h1 b{display:block;color:#ffe39a;font:400 2.6rem "Great Vibes",cursive}
+#start,#big,#mute{position:fixed;border:0;cursor:pointer}
+#start,#big{left:50%;transform:translateX(-50%);bottom:7%;background:#ffd66b;color:#4a1420;border-radius:30px;padding:13px 28px;font:bold 1rem Georgia,serif;white-space:nowrap;box-shadow:0 0 24px #ffd66b88}
+#mute{top:12px;right:12px;width:42px;height:42px;border-radius:50%;background:#ffffffdd;font-size:20px;z-index:12}
+.hide{display:none!important}
+#veil{position:fixed;inset:0;z-index:8;background:#050a20c0;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:640px;max-height:100%;overflow:auto;border-radius:22px;padding:20px 22px;text-align:center;line-height:1.55;animation:in .6s ease-out;border:5px double #ffd66b}
+@keyframes in{from{opacity:0;transform:rotateY(80deg) scale(.8)}}
+.p1{background:linear-gradient(160deg,#c81e45,#7b1030 55%,#0f5b3a);color:#fff}
+.p2{background:linear-gradient(160deg,#1c2a6b,#3b1d6e);color:#eef0ff}
+.p3{background:linear-gradient(160deg,#ffe3ec,#fff4d6);color:#6b1d3a;border-color:#ff7aa2}
+.card h2{font:400 2.7rem/1.15 "Great Vibes",Georgia,serif;margin:2px 0 8px}
+.p1 h2{background:linear-gradient(90deg,#ffe98a,#ff9ecb,#8ff0ff,#ffe98a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:8px 0;font-size:.95rem}
+.icons{font-size:1.4rem}
+.card button{margin-top:6px;border:0;border-radius:30px;padding:11px 26px;font:bold 1rem Georgia,serif;background:#ffd66b;color:#4a1420;cursor:pointer}
+@keyframes in{from{opacity:0;transform:scale(.8)}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<h1>a little something,<b>built just for you</b></h1>
+<button id="start">✨ Tap to light it up</button>
+<button id="big" class="hide">🎁 Open your gift</button>
+<div id="veil" class="hide"><div class="card" id="card"></div></div>
+<button id="mute" aria-label="Music on or off">🔊</button>
+<script>
+const $=i=>document.getElementById(i);
+const pages=[
+['p1','<div class="icons">🎄✨🎅✨🎁</div><h2>Merry Christmas!</h2><p>May your December sparkle like these lights, your heart stay as warm as hot chocolate, and your wishes arrive faster than Santa’s sleigh.</p><p>Here’s to big smiles, sweet cake and zero stress. 🍰</p><div class="icons">🔔❤️⭐</div>'],
+['p2','<div class="icons">🌙❄️</div><h2>The December Theory</h2><p>They say every December, you either <b>find someone</b> or <b>lose someone</b>.</p><p>No pressure, December just likes drama. 🎬 One month it hands you a new favourite human, the next it takes your sleep, your peace and your last slice of cake. 🍰</p><p>Some people leave like melting snow. Some arrive like fairy lights and make everything brighter.</p><p><b>Guess which one you are? ✨</b></p>'],
+['p3','<div class="icons">💌🌹</div><h2>Psst… one last thing</h2><p>I asked Santa for something cute this year. He checked his list and said, “You already know her.” 😏</p><p>So if someone steals your heart this December, don’t call the police. I’m only borrowing it… maybe forever. 🫣❤️</p><p>But first, thank you for being my friend. My favourite one, don’t tell the others. 🤫</p><div class="icons">🥀✨</div>']];
+let n=0;
+function show(){const c=$('card');const [k,h]=pages[n];c.className='card '+k;c.innerHTML=h+'<button id="nx">'+['Next page ➜','One more ➜','The End 🎄'][n]+'</button>';c.style.animation='none';c.offsetWidth;c.style.animation='';
+$('nx').onclick=()=>{if(++n<3)return show();c.className='card p1';c.innerHTML='<h2>The End</h2><p>Merry Christmas 🎄❤️</p><button id="re">Watch again ↻</button>';$('re').onclick=()=>location.reload()}}
+/* Jingle Bells (public domain, 1857), synthesised */
+let ac,out,muted=false;
+const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
+const tune="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4".split(' ');
+function play(){let t=ac.currentTime+.1;for(const s of tune){const f=F[s[0]],d=parseFloat(s.slice(1))*.27;
+for(const [m,v] of [[1,.16],[2,.05],[3,.02]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.3));o.connect(g).connect(out);o.start(t);o.stop(t+Math.max(d,.3))}t+=d}
+setTimeout(play,(t-ac.currentTime)*1000+500)}
+function music(){try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=muted?0:1;out.connect(ac.destination);ac.resume();play()}catch(e){}}
+$('mute').onclick=()=>{muted=!muted;if(out)out.gain.value=muted?0:1;$('mute').textContent=muted?'🔇':'🔊'};
+
+const R=Math.random,P=[];
+const add=(x,y,z,c,t,s=1)=>P.push({x,y,z,c,t,s,p:R()*6});
+const pick=a=>a[R()*a.length|0];
+/* golden ring floor */
+for(let i=0;i<2600;i++){const r=pick([40,75,110,145,170,175])+R()*7,a=R()*6.283;add(Math.cos(a)*r,0,Math.sin(a)*r,pick(['#8a6d2f','#b8933f','#6b5526','#e0bd63']),r/175*2)}
+/* tree: layered branches */
+for(let i=0;i<6500;i++){const h=1-Math.sqrt(R()),tier=(h*7)%1,rad=(1-h)*118*(1.12-tier*.3),r=rad*(.55+.45*Math.sqrt(R())),a=R()*6.283;add(Math.cos(a)*r,12+h*290,Math.sin(a)*r,pick(['#1f7a3d','#2e9e50','#45b865','#6fd088','#17602f']),2+h*6)}
+/* garlands */
+for(let i=0;i<700;i++){const h=i/700*.92,a=h*34,r=(1-h)*122+4;add(Math.cos(a)*r,18+h*290,Math.sin(a)*r,i%14<2?'#fff':pick(['#ff6fb5','#c77dff','#ff5a5a','#ffd84d']),9+h*2,1.1)}
+/* star */
+for(let i=0;i<320;i++){const a=R()*6.283,k=Math.floor((a/6.283*10))%10,f=(a/6.283*10)%1,r1=k%2?11:26,r2=k%2?26:11,q=Math.sqrt(R()),x=(r1*Math.sin(k*.628)*(1-f)+r2*Math.sin((k+1)*.628)*f)*q,y=(r1*Math.cos(k*.628)*(1-f)+r2*Math.cos((k+1)*.628)*f)*q;add(x,315+y,(R()-.5)*8,pick(['#ffe066','#fff3b0']),8.3+R(),1.2)}
+/* gifts */
+[[.4,'#d6336c','#ffe066',34],[1.6,'#2fa36b','#ff5a5a',30],[2.7,'#8b5cf6','#ffe066',26],[3.9,'#e0364f','#fff',36],[5.2,'#3b82f6','#fff',28]].forEach(([a,c,rb,w],n)=>{const cx=Math.cos(a)*135,cz=Math.sin(a)*135;for(let i=0;i<420;i++){let u=R()-.5,v=R(),e=R()<.5?.5:-.5,f=R()*3|0,x=u,y=v,z=e;if(f==1){x=e;z=u}if(f==2){y=1;z=R()-.5}const rib=Math.abs(x)<.09||Math.abs(z)<.09;add(cx+x*w,y*w,cz+z*w,rib?rb:c,11+n*.4+y*.3)}for(let i=0;i<60;i++){const s=R()<.5?-1:1,q=R()*6.283;add(cx+s*w*.16+Math.cos(q)*w*.15,w+4+Math.sin(q)*w*.1,cz,rb,12+n*.4)}});
+/* reindeer */
+const deer=(x1,y1,x2,y2,th,c,n)=>{for(let i=0;i<n;i++){const f=R(),a=R()*6.283,r=R()*th,bx=-148+x1+(x2-x1)*f,y=y1+(y2-y1)*f;add(bx+Math.cos(a)*r*.6,y+Math.sin(a)*r,40+(R()-.5)*th*2,c,13+y/60)}};
+deer(-22,38,18,38,14,'#b98a5a',420);[-20,-12,10,18].forEach(x=>deer(x,0,x,30,3,'#8d6239',60));deer(14,44,28,70,7,'#b98a5a',120);deer(26,72,42,68,8,'#c99b69',120);deer(42,68,43,68,3,'#ff4040',20);deer(26,78,16,102,2,'#f3e2c4',50);deer(20,90,30,100,2,'#f3e2c4',25);deer(30,78,36,100,2,'#f3e2c4',40);
+const snow=Array.from({length:150},()=>({x:R(),y:R(),s:.0003+R()*.0008}));
+const cv=$('cv'),g=cv.getContext('2d');let W,H,start=0,shown=false;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
+function frame(now){g.clearRect(0,0,W,H);
+g.fillStyle='#fff';for(const f of snow){f.y=(f.y+f.s)%1;g.globalAlpha=.5;g.fillRect(f.x*W,f.y*H,2,2)}
+if(start){const T=(now-start)/1000,rot=T*.35,cs=Math.cos(rot),sn=Math.sin(rot),k=Math.min(W/390,H/620);
+const list=[];for(const p of P){const age=T-p.t;if(age<0)continue;const x=p.x*cs-p.z*sn,z=p.x*sn+p.z*cs,q=700/(700+z);list.push([z,W/2+x*q*k,H*.73-(p.y+z*.32)*q*k+Math.max(0,.5-age)*30,p,q*k,age])}
+list.sort((a,b)=>b[0]-a[0]);
+for(const [z,x,y,p,s,age] of list){g.globalAlpha=Math.min(1,age*3)*(.75+.25*Math.sin(T*3+p.p));g.fillStyle=age<.25?'#fff6b0':p.c;const w=3.2*s*p.s;g.fillRect(x,y,w,w)}
+if(T>2&&T<8){const h=(T-2)/6,r=((1-h)*118+6)*k;g.globalAlpha=1;g.strokeStyle='#ffe39a';g.lineWidth=5;g.shadowColor='#ffd66b';g.shadowBlur=20;g.beginPath();g.ellipse(W/2,H*.73-(12+h*290)*k,r,r*.3,0,0,7);g.stroke();g.shadowBlur=0}
+if(T>15.5&&!shown){shown=true;$('big').classList.remove('hide')}}
+g.globalAlpha=1;requestAnimationFrame(frame)}requestAnimationFrame(frame);
+$('start').onclick=()=>{$('start').classList.add('hide');music();start=performance.now()};
+$('big').onclick=()=>{$('big').classList.add('hide');$('veil').classList.remove('hide');n=0;show()};
+</script>
+</body>
+</html>
